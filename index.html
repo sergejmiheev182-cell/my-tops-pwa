@@ -200,7 +200,6 @@
       text-align: center;
       color: var(--muted);
     }
-    /* Bottom sheet / modal */
     dialog#sh {
       width: min(560px, calc(100vw - 20px));
       border: 1px solid var(--border);
@@ -421,7 +420,7 @@
     }
 
     function parseCsv(text) {
-      const clean = text.replace(/^﻿/, '');
+      const clean = text.replace(/^\uFEFF/, '');
       const rows = [];
       let row = [], cell = '', inQuotes = false;
       for (let i = 0; i < clean.length; i++) {
@@ -432,12 +431,8 @@
           else cell += ch;
         } else if (ch === '"') inQuotes = true;
         else if (ch === ',') { row.push(cell); cell = ''; }
-        else if (ch === '
-' || (ch === '
-' && next === '
-')) {
-          if (ch === '
-') i++;
+        else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+          if (ch === '\r') i++;
           row.push(cell);
           if (row.some((v) => v.trim() !== '')) rows.push(row);
           row = []; cell = '';
@@ -467,19 +462,16 @@
       }, new Set()));
       const esc = (v) => {
         const s = String(v ?? '');
-        return /[",
-
-]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
       return [
         headers.map(esc).join(','),
         ...rows.map((r) => headers.map((h) => esc(r[h])).join(','))
-      ].join('
-');
+      ].join('\n');
     }
 
     function downloadCsv(filename, text) {
-      const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + text], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -519,12 +511,7 @@
       if (prev) localStorage.setItem(BACKUP_KEY, prev);
       state = normalizeState(nextState);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-    render();
+      render();
       if (label) setStatus(label, false);
     }
 
@@ -728,6 +715,12 @@
       applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     });
     applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     render();
   </script>
