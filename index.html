@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Мои топы — v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-2: #eef1f5;
+      --text: #14171f;
+      --muted: #5d6678;
+      --border: #dfe4ec;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --radius: 14px;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0e1117;
+      --surface: #161b24;
+      --surface-2: #1f2633;
+      --text: #eef2f7;
+      --muted: #98a2b3;
+      --border: #2a3344;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --danger: #f87171;
+      --ok: #4ade80;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 14px 56px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .search {
+      flex: 1 1 220px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .status {
+      width: 100%;
+      font-size: 0.84rem;
+      color: var(--ok);
+      min-height: 1.1em;
+    }
+    .status[data-error="1"] { color: var(--danger); }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: auto;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-2);
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 2;
+    }
+    th.sticky-col, td.sticky-col {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 1;
+      box-shadow: 2px 0 0 var(--border);
+    }
+    th.sticky-col { background: var(--surface-2); z-index: 3; }
+    tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+    tr:hover td.sticky-col { background: var(--surface-2); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+    /* Bottom sheet / modal */
+    dialog#sh {
+      width: min(560px, calc(100vw - 20px));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(2px);
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sheet-body {
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-height: 70vh;
+      overflow: auto;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .field input, .field textarea {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .sheet-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Мои топы" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Мои топы</h1>
+        <div class="sub">Локальное хранение (<code>tops-v2</code>), бэкап, дедупликация, CSV и Google Таблицы</div>
+      </div>
+      <div class="row-actions">
+        <button type="button" id="btn-add" class="primary">+ Добавить</button>
+        <button type="button" id="btn-sheets-cfg">URL Таблиц</button>
+        <button type="button" id="btn-restore">Откатить бэкап</button>
+        <button type="button" id="btn-theme">Тема</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="movies">Кино</button>
+      <button type="button" class="tab" data-tab="directors">Боссы</button>
+      <button type="button" class="tab" data-tab="series">Сериалы</button>
+      <button type="button" class="tab" data-tab="characters">Персонажи</button>
+    </nav>
+
+    <div class="toolbar" data-active-tab="movies">
+      <input type="search" class="search" id="search-input" placeholder="Поиск по названию, году, ассоциации…" />
+      <button type="button" data-action="export-csv">Экспорт CSV</button>
+      <button type="button" data-action="import-csv">Импорт CSV</button>
+      <button type="button" data-action="sync-sheets">Обновить из Таблиц</button>
+      <input type="file" data-csv-input accept=".csv,text/csv" hidden />
+      <div class="status" data-sync-status aria-live="polite"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="data-table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <dialog id="sh">
+    <form method="dialog" id="sheet-form">
+      <div class="sheet-head">
+        <strong id="sheet-title">Запись</strong>
+        <button type="button" id="sheet-close">✕</button>
+      </div>
+      <div class="sheet-body" id="sheet-fields"></div>
+      <div class="sheet-foot">
+        <div>
+          <button type="button" class="danger" id="sheet-delete" hidden>Удалить</button>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="sheet-cancel">Отмена</button>
+          <button type="submit" class="primary">Сохранить</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = 'tops-v2';
+    const BACKUP_KEY = 'tops-v2-backup';
+    const SHEETS_KEY = 'tops-v2-sheets';
+    const THEME_KEY = 'tops-v2-theme';
+
+    const MOVIE_KEYS = ['plot', 'atmosphere', 'emotions', 'visual', 'actors', 'animation', 'oscar'];
+    const NUMERIC_FIELDS = new Set([
+      'year', 'runtime', 'plot', 'atmosphere', 'emotions',
+      'visual', 'actors', 'animation', 'oscar', 'total', 'seasons', 'episodes', 'avgScore'
+    ]);
+
+    const SCHEMAS = {
+      movies: [
+        { key: 'title', label: 'Название', sticky: true },
+        { key: 'year', label: 'Год', num: true },
+        { key: 'runtime', label: 'Время, мин', num: true },
+        { key: 'plot', label: 'Сюжет', num: true },
+        { key: 'atmosphere', label: 'Атмосфера', num: true },
+        { key: 'emotions', label: 'Эмоции', num: true },
+        { key: 'visual', label: 'Визуал', num: true },
+        { key: 'actors', label: 'Актёры', num: true },
+        { key: 'animation', label: 'Анимация', num: true },
+        { key: 'oscar', label: 'OSCAR', num: true },
+        { key: 'total', label: 'ИТОГ', num: true, computed: true },
+        { key: 'note', label: 'Ассоциация', full: true }
+      ],
+      directors: [
+        { key: 'title', label: 'Режиссёр', sticky: true },
+        { key: 'watchedRatio', label: 'Просмотрено' },
+        { key: 'bestFilm', label: 'Лучший фильм' },
+        { key: 'avgScore', label: 'Средний балл', num: true },
+        { key: 'upcoming', label: 'Ждём', full: true }
+      ],
+      series: [
+        { key: 'title', label: 'Название', sticky: true },
+        { key: 'year', label: 'Год', num: true },
+        { key: 'seasons', label: 'Сезонов', num: true },
+        { key: 'episodes', label: 'Серий', num: true },
+        { key: 'emmy', label: 'Эмми' },
+        { key: 'total', label: 'ИТОГ', num: true },
+        { key: 'note', label: 'Заметка', full: true }
+      ],
+      characters: [
+        { key: 'title', label: 'Персонаж', sticky: true },
+        { key: 'category', label: 'Категория' },
+        { key: 'source', label: 'Произведение' },
+        { key: 'note', label: 'Заметка', full: true }
+      ]
+    };
+
+    const STARTER_SEED = {
+      movies: [
+        { title: 'Форрест Гамп', year: 1994, runtime: 142, plot: 10, atmosphere: 9, emotions: 10, visual: 9, actors: 10, animation: 0, oscar: 6, note: 'Дорога и перья' },
+        { title: 'Криминальное чтиво', year: 1994, runtime: 154, plot: 10, atmosphere: 10, emotions: 8, visual: 9, actors: 10, animation: 0, oscar: 1, note: 'Диалоги' }
+      ],
+      directors: [
+        { title: 'Дон Херцфельдт', watchedRatio: '4/4', bestFilm: 'Такой прекрасный день', avgScore: 9.4, upcoming: 'Новый проект' }
+      ],
+      series: [
+        { title: 'Станция одиннадцать', year: 2021, seasons: 1, episodes: 10, emmy: 'Номинации', total: 88, note: 'Исправлено деление на ноль' }
+      ],
+      characters: [
+        { title: 'Антон Чигур', category: 'Кино', source: 'Старикам тут не место', note: 'Монетка' }
+      ]
+    };
+
+    function normalizeKey(str = '') {
+      return String(str)
+        .toLowerCase()
+        .replace(/[()[\]«»"']/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function calcTotal(section, row) {
+      if (section === 'movies') {
+        return MOVIE_KEYS.reduce((s, k) => s + (Number(row[k]) || 0), 0);
+      }
+      if (section === 'series') {
+        const ep = Number(row.episodes) || 0;
+        const rawTotal = Number(row.total);
+        if (!Number.isFinite(rawTotal)) return 0;
+        return ep === 0 ? rawTotal : rawTotal;
+      }
+      return Number(row.total) || 0;
+    }
+
+    function dedupeSection(section, rows = []) {
+      const seen = new Map();
+      for (const raw of rows) {
+        const row = { ...raw };
+        if (section === 'movies') row.total = calcTotal('movies', row);
+        if (section === 'series') row.total = calcTotal('series', row);
+        const key = `${normalizeKey(row.title || row.name || '')}|${String(row.year || '').trim()}`;
+        if (!key.replace(/\|/g, '')) continue;
+        if (!seen.has(key)) seen.set(key, row);
+      }
+      return Array.from(seen.values());
+    }
+
+    function normalizeState(raw) {
+      const base = { movies: [], directors: [], series: [], characters: [] };
+      for (const k of Object.keys(base)) {
+        base[k] = dedupeSection(k, Array.isArray(raw?.[k]) ? raw[k] : []);
+      }
+      return base;
+    }
+
+    function parseCsv(text) {
+      const clean = text.replace(/^﻿/, '');
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i], next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '
+' || (ch === '
+' && next === '
+')) {
+          if (ch === '
+') i++;
+          row.push(cell);
+          if (row.some((v) => v.trim() !== '')) rows.push(row);
+          row = []; cell = '';
+        } else cell += ch;
+      }
+      if (cell.length || row.length) {
+        row.push(cell);
+        if (row.some((v) => v.trim() !== '')) rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.trim());
+      return rows.slice(1).map((cells) => {
+        const obj = {};
+        headers.forEach((h, i) => {
+          const v = (cells[i] ?? '').trim();
+          obj[h] = NUMERIC_FIELDS.has(h) && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : v;
+        });
+        return obj;
+      });
+    }
+
+    function toCsv(rows = []) {
+      if (!rows.length) return '';
+      const headers = Array.from(rows.reduce((set, r) => {
+        Object.keys(r).forEach((k) => set.add(k));
+        return set;
+      }, new Set()));
+      const esc = (v) => {
+        const s = String(v ?? '');
+        return /[",
+
+]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      return [
+        headers.map(esc).join(','),
+        ...rows.map((r) => headers.map((h) => esc(r[h])).join(','))
+      ].join('
+');
+    }
+
+    function downloadCsv(filename, text) {
+      const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    let state = (() => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return normalizeState(STARTER_SEED);
+      try { return normalizeState(JSON.parse(saved)); } catch { return normalizeState(STARTER_SEED); }
+    })();
+
+    let activeTab = 'movies';
+    let sortKey = 'total';
+    let sortDir = -1;
+    let searchQuery = '';
+    let editingIndex = null;
+
+    const toolbar = document.querySelector('.toolbar');
+    const fileInput = toolbar.querySelector('[data-csv-input]');
+    const statusEl = toolbar.querySelector('[data-sync-status]');
+    const dialog = document.getElementById('sh');
+    const sheetFields = document.getElementById('sheet-fields');
+    const sheetDelete = document.getElementById('sheet-delete');
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.dataset.error = isError ? '1' : '0';
+    }
+
+    function saveState(nextState, label = '') {
+      const prev = localStorage.getItem(STORAGE_KEY);
+      if (prev) localStorage.setItem(BACKUP_KEY, prev);
+      state = normalizeState(nextState);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    render();
+      if (label) setStatus(label, false);
+    }
+
+    function getSheetUrls() {
+      try { return JSON.parse(localStorage.getItem(SHEETS_KEY) || '{}'); } catch { return {}; }
+    }
+
+    function render() {
+      toolbar.dataset.activeTab = activeTab;
+      document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === activeTab));
+
+      const schema = SCHEMAS[activeTab];
+      const thead = document.querySelector('#data-table thead');
+      const tbody = document.querySelector('#data-table tbody');
+
+      thead.innerHTML = '<tr>' + schema.map((col) => {
+        const arrow = sortKey === col.key ? (sortDir > 0 ? ' ↑' : ' ↓') : '';
+        return `<th class="${col.sticky ? 'sticky-col' : ''} ${col.num ? 'num' : ''}" data-sort="${col.key}">${col.label}${arrow}</th>`;
+      }).join('') + '</tr>';
+
+      const q = searchQuery.trim().toLowerCase();
+      const rows = (state[activeTab] || [])
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) => !q || Object.values(row).some((v) => String(v ?? '').toLowerCase().includes(q)))
+        .sort((a, b) => {
+          const av = a.row[sortKey] ?? '';
+          const bv = b.row[sortKey] ?? '';
+          if (typeof av === 'number' || typeof bv === 'number') {
+            return ((Number(av) || 0) - (Number(bv) || 0)) * sortDir;
+          }
+          return String(av).localeCompare(String(bv), 'ru') * sortDir;
+        });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="${schema.length}" class="empty">Записей не найдено</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ row, idx }) => {
+        const tds = schema.map((col) => {
+          const val = row[col.key] ?? '';
+          const cls = `${col.sticky ? 'sticky-col' : ''} ${col.num ? 'num' : ''}`;
+          const content = col.computed ? `<span class="badge">${val}</span>` : String(val);
+          return `<td class="${cls}">${content}</td>`;
+        }).join('');
+        return `<tr data-idx="${idx}" style="cursor:pointer">${tds}</tr>`;
+      }).join('');
+    }
+
+    function openEditor(idx = null) {
+      editingIndex = idx;
+      const schema = SCHEMAS[activeTab];
+      const existing = idx !== null ? state[activeTab][idx] : {};
+      document.getElementById('sheet-title').textContent = idx !== null ? 'Редактировать запись' : 'Новая запись';
+      sheetDelete.hidden = idx === null;
+
+      sheetFields.innerHTML = schema.filter((c) => !c.computed).map((col) => {
+        const val = existing[col.key] ?? '';
+        const type = col.num ? 'number' : 'text';
+        const step = col.key === 'avgScore' ? 'any' : '1';
+        return `
+          <div class="field ${col.full ? 'full' : ''}">
+            <label for="f-${col.key}">${col.label}</label>
+            <input id="f-${col.key}" name="${col.key}" type="${type}" step="${step}" value="${String(val).replace(/"/g, '&quot;')}" />
+          </div>
+        `;
+      }).join('');
+
+      dialog.showModal();
+    }
+
+    document.querySelector('.tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      activeTab = btn.dataset.tab;
+      sortKey = SCHEMAS[activeTab].some((c) => c.key === 'total') ? 'total' : 'title';
+      sortDir = sortKey === 'total' ? -1 : 1;
+      render();
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.querySelector('#data-table thead').addEventListener('click', (e) => {
+      const th = e.target.closest('th[data-sort]');
+      if (!th) return;
+      const key = th.dataset.sort;
+      if (sortKey === key) sortDir *= -1;
+      else { sortKey = key; sortDir = -1; }
+      render();
+    });
+
+    document.querySelector('#data-table tbody').addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-idx]');
+      if (!tr) return;
+      openEditor(Number(tr.dataset.idx));
+    });
+
+    document.getElementById('btn-add').addEventListener('click', () => openEditor(null));
+    document.getElementById('sheet-close').addEventListener('click', () => dialog.close());
+    document.getElementById('sheet-cancel').addEventListener('click', () => dialog.close());
+
+    sheetDelete.addEventListener('click', () => {
+      if (editingIndex === null) return;
+      const next = { ...state, [activeTab]: state[activeTab].filter((_, i) => i !== editingIndex) };
+      saveState(next, 'Запись удалена');
+      dialog.close();
+    });
+
+    document.getElementById('sheet-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const schema = SCHEMAS[activeTab];
+      const item = {};
+      for (const col of schema) {
+        if (col.computed) continue;
+        const raw = String(fd.get(col.key) ?? '').trim();
+        item[col.key] = col.num && raw !== '' && !Number.isNaN(Number(raw)) ? Number(raw) : raw;
+      }
+      if (!item.title) return;
+      const list = [...(state[activeTab] || [])];
+      if (editingIndex !== null) list[editingIndex] = item;
+      else list.push(item);
+      saveState({ ...state, [activeTab]: list }, 'Сохранено');
+      dialog.close();
+    });
+
+    document.getElementById('btn-restore').addEventListener('click', () => {
+      const backup = localStorage.getItem(BACKUP_KEY);
+      if (!backup) return setStatus('Резервная копия не найдена', true);
+      state = normalizeState(JSON.parse(backup));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+      setStatus('Восстановлено из tops-v2-backup');
+    });
+
+    document.getElementById('btn-sheets-cfg').addEventListener('click', () => {
+      const urls = getSheetUrls();
+      const next = {};
+      for (const tab of Object.keys(SCHEMAS)) {
+        const val = prompt(`CSV URL для раздела «${tab}» (оставьте пустым для пропуска):`, urls[tab] || '');
+        if (val !== null) next[tab] = val.trim();
+      }
+      localStorage.setItem(SHEETS_KEY, JSON.stringify(next));
+      setStatus('Ссылки на Google Таблицы обновлены');
+    });
+
+    toolbar.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      try {
+        if (action === 'export-csv') {
+          const rows = state[activeTab] || [];
+          const csv = toCsv(rows);
+          if (!csv) return setStatus('Нет данных для экспорта', true);
+          downloadCsv(`tops-${activeTab}-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+          setStatus(`Экспортировано ${rows.length} записей`);
+        }
+        if (action === 'import-csv') {
+          fileInput.value = '';
+          fileInput.click();
+        }
+        if (action === 'sync-sheets') {
+          const url = getSheetUrls()[activeTab];
+          if (!url) return setStatus(`Не задан CSV URL для «${activeTab}»`, true);
+          btn.disabled = true;
+          setStatus('Загрузка из Google Таблиц…');
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const parsed = parseCsv(await res.text());
+          if (!parsed.length) throw new Error('CSV пуст');
+          saveState({ ...state, [activeTab]: parsed }, `Синхронизировано: ${parsed.length} записей`);
+        }
+      } catch (err) {
+        setStatus(err.message || 'Ошибка', true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = parseCsv(await file.text());
+        if (!parsed.length) throw new Error('CSV пуст');
+        saveState({ ...state, [activeTab]: parsed }, `Импортировано из ${file.name}: ${parsed.length}`);
+      } catch (err) {
+        setStatus(err.message || 'Ошибка импорта', true);
+      }
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    });
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+    render();
+  </script>
+</body>
+</html>
