@@ -677,17 +677,55 @@
           fileInput.value = '';
           fileInput.click();
         }
-        if (action === 'sync-sheets') {
-          const url = getSheetUrls()[activeTab];
-          if (!url) return setStatus(`Не задан CSV URL для «${activeTab}»`, true);
+                if (action === 'sync-sheets') {
+          const urls = getSheetUrls();
+          const entries = Object.keys(SCHEMAS)
+            .map((tab) => [tab, (urls[tab] || '').trim()])
+            .filter(([, url]) => Boolean(url));
+
+          if (!entries.length) {
+            return setStatus('Не задан ни один CSV URL в «URL Таблиц»', true);
+          }
+
           btn.disabled = true;
-          setStatus('Загрузка из Google Таблиц…');
-          const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const parsed = parseCsv(await res.text());
-          if (!parsed.length) throw new Error('CSV пуст');
-          saveState({ ...state, [activeTab]: parsed }, `Синхронизировано: ${parsed.length} записей`);
+          setStatus(`Обновление разделов (${entries.length})…`);
+
+          const results = await Promise.allSettled(
+            entries.map(async ([tab, url]) => {
+              const res = await fetch(url, { cache: 'no-store' });
+              if (!res.ok) throw new Error(`${tab}: HTTP ${res.status}`);
+              const parsed = parseCsv(await res.text());
+              if (!parsed.length) throw new Error(`${tab}: CSV пуст`);
+              return [tab, parsed];
+            })
+          );
+
+          const nextState = { ...state };
+          const okTabs = [];
+          const errors = [];
+
+          for (const r of results) {
+            if (r.status === 'fulfilled') {
+              const [tab, parsed] = r.value;
+              nextState[tab] = parsed;
+              okTabs.push(`${tab} (${parsed.length})`);
+            } else {
+              errors.push(r.reason?.message || 'ошибка');
+            }
+          }
+
+          if (okTabs.length) {
+            saveState(
+              nextState,
+              errors.length
+                ? `Обновлено: ${okTabs.join(', ')}. Ошибки: ${errors.join('; ')}`
+                : `Обновлено всё: ${okTabs.join(', ')}`
+            );
+          } else {
+            setStatus(`Не удалось обновить: ${errors.join('; ')}`, true);
+          }
         }
+
       } catch (err) {
         setStatus(err.message || 'Ошибка', true);
       } finally {
